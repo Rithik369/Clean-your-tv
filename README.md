@@ -88,6 +88,7 @@ for `adb`. On the TV, unlock Developer options (press the build number seven tim
 USB or network debugging.
 
 ```text
+cleantv android pair 192.168.1.20:37123  # Android 11+: wireless debugging pairing code
 cleantv android connect 192.168.1.20     # accept the prompt on the TV
 cleantv android scan                     # read-only report
 cleantv android plan --out plan.json     # profiles: safe (default), balanced, none

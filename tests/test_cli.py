@@ -102,6 +102,18 @@ class AndroidCliTests(unittest.TestCase):
         self.assertTrue(self.tv.enabled("com.google.android.feedback"))
         self.assertIn("Nothing to restore", run("android", "restore", str(backup_file))[1])
 
+    def test_pair_with_wireless_debugging(self):
+        code, out, _ = run("android", "pair", "192.168.1.20:37123", "--code", "123456")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Paired with 192.168.1.20:37123", out)
+        with mock.patch("builtins.input", return_value="123456"):
+            code, out, _ = run("android", "pair", "192.168.1.20:37123")
+        self.assertEqual(code, 0, out)
+        code, _, err = run("android", "pair", "192.168.1.20:37123", "--code", "000000")
+        self.assertEqual(code, 1)
+        self.assertIn("Wrong password", err)
+        self.assertEqual(run("android", "pair", "8.8.8.8:37123", "--code", "123456")[0], 1)
+
     def test_incomplete_rollback_keeps_debugging_on(self):
         self.tv = FakeTV(["com.vendor.adservice"], home_needs=["com.vendor.adservice"],
                          refuse_enable=["com.vendor.adservice"])

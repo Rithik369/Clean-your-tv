@@ -29,6 +29,7 @@ class FakeTV:
         pidof_supported: bool = True,
         timeout_on: Iterable[str] = (),
         ignore_settings: bool = False,
+        pair_code: str = "123456",
     ) -> None:
         self.state = {name: "enabled" for name in packages}
         for name in (home, ime, "com.android.tv.settings", *extra_homes):
@@ -56,6 +57,7 @@ class FakeTV:
         self.pidof_supported = pidof_supported
         self.timeout_on = set(timeout_on)
         self.ignore_settings = ignore_settings
+        self.pair_code = pair_code
         self.settings: Dict[str, str] = {}
         self.settings_order: List[str] = []
         self.calls: List[List[str]] = []
@@ -81,6 +83,10 @@ class FakeTV:
             gone = self.settings.get("adb_enabled") == "0" and ":" not in self.serial
             listed = "" if gone else f"{self.serial}\t{self.device_state}\n"
             return f"List of devices attached\n{listed}\n"
+        if args[0] == "pair":
+            if len(args) == 3 and args[2] == self.pair_code:
+                return f"Successfully paired to {args[1]} [guid=adb-fake]\n"
+            return "Failed: Wrong password\n"
         if args[0] == "connect":
             return f"connected to {args[1]}\n"
         if args[0] == "disconnect":

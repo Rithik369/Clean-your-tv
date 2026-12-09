@@ -17,7 +17,7 @@ import subprocess
 from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from cleantv.android.packages import PACKAGE_RE
-from cleantv.netutil import parse_host_port
+from cleantv.netutil import AddressError, parse_host_port
 
 SAFE_ARG = re.compile(r"[A-Za-z0-9_.:/=@%+,-]+")
 _HOME_INTENT = ("-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME")
@@ -112,6 +112,25 @@ class Adb:
         lowered = out.lower()
         if "connected to" not in lowered or "failed" in lowered or "unable" in lowered:
             raise AdbError(out or f"could not connect to {target}")
+        return target
+
+    def pair(self, address: str, code: str) -> str:
+        """Pair with Android 11+ wireless debugging, using the code shown on the TV."""
+        host, port = parse_host_port(address, 0)
+        if not port:
+            raise AddressError(
+                f"{address!r} has no port. Use the pairing address shown on the TV under "
+                "'Wireless debugging > Pair device with pairing code', "
+                "for example 192.168.1.20:37123."
+            )
+        if not re.fullmatch(r"\d{6}", code):
+            raise AdbError("The pairing code is the six digits shown on the TV.")
+        target = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+        # adb itself takes the code as an argument; it is never sent to the TV's shell.
+        out = self.run(["pair", target, code], check=False, use_serial=False).strip()
+        lowered = out.lower()
+        if "successfully paired" not in lowered or "failed" in lowered:
+            raise AdbError(out or f"could not pair with {target}")
         return target
 
     def disconnect(self, target: str) -> None:

@@ -90,6 +90,22 @@ class AdbTests(unittest.TestCase):
             adb.connect("8.8.8.8")
         self.assertEqual(adb.connect("192.168.1.20"), "192.168.1.20:5555")
 
+    def test_pair_only_to_home_network_with_a_port_and_code(self):
+        tv = FakeTV(BLOAT)
+        adb = make_adb(tv)
+        self.assertEqual(adb.pair("192.168.1.20:37123", "123456"), "192.168.1.20:37123")
+        self.assertEqual(tv.calls[0], ["adb", "pair", "192.168.1.20:37123", "123456"])
+        for address in ("8.8.8.8:37123", "192.168.1.20", "tv.local:37123"):
+            with self.assertRaises(AddressError, msg=address):
+                adb.pair(address, "123456")
+        with self.assertRaises(AdbError):
+            adb.pair("192.168.1.20:37123", "12ab")
+        self.assertEqual(len(tv.calls), 1)
+
+    def test_pair_failure_is_reported(self):
+        with self.assertRaisesRegex(AdbError, "Wrong password"):
+            make_adb(FakeTV(BLOAT)).pair("192.168.1.20:37123", "000000")
+
     def test_connect_failure_is_reported(self):
         def runner(command, **kwargs):
             import subprocess
