@@ -242,6 +242,16 @@ def _print_close(result: workflow.CloseResult) -> bool:
     return False
 
 
+def cmd_android_pair(args: argparse.Namespace) -> int:
+    adb = Adb(find_adb(args.adb))
+    code = args.code or input("Pairing code shown on the TV: ").strip()
+    target = adb.pair(args.address, code)
+    print(f"Paired with {target}.")
+    _say("Next, connect with the IP address and port shown under 'Wireless debugging' "
+         "(they differ from the pairing port): cleantv android connect <ip:port>")
+    return EXIT_OK
+
+
 def cmd_android_connect(args: argparse.Namespace) -> int:
     adb = Adb(find_adb(args.adb))
     target = adb.connect(args.address)
@@ -518,6 +528,12 @@ def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--adb", metavar="PATH", help="path to adb (default: PATH or CLEANTV_ADB)")
     common.add_argument("--serial", help="which device, when more than one is connected")
+
+    p = actions.add_parser("pair", parents=[common],
+                           help="pair with Android 11+ wireless debugging")
+    p.add_argument("address", help="IP:port shown under 'Pair device with pairing code'")
+    p.add_argument("--code", help="the six-digit code shown on the TV (asked for if omitted)")
+    p.set_defaults(func=cmd_android_pair)
 
     p = actions.add_parser("connect", parents=[common], help="connect to a TV over the network")
     p.add_argument("address", help="the TV's IP address, optionally with :port")
