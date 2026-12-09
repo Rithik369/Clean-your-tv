@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Files a user creates while cleaning a TV. Backups live in ~/.cleantv/backups,
+# outside the repository; keep personal plans and lists out of commits too.
+plan*.json
+tv-blocklist*.txt

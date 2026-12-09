@@ -1,0 +1,29 @@
+name: Menu path or model correction
+description: A guide step, model number or blocklist entry is wrong for your TV
+labels: ["documentation"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: TV model number
+      description: From the back label or the TV's About screen, for example UA32H4500FUXXL
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Software version
+      description: From the TV's About or Software Update screen
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the guide or tool says
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What your TV shows instead
+      description: The exact menu names, in order
+    validations:
+      required: true

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clean-your-tv"
+dynamic = ["version"]
+description = "Privacy clean-up and safe debloating for smart TVs: Samsung, LG, Sony, Roku, Vizio, Android TV, Google TV and Fire TV."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rithik" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["smart-tv", "privacy", "debloat", "android-tv", "google-tv", "samsung", "adb", "dns-blocklist"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/Rithik369/Clean-your-tv"
+Issues = "https://github.com/Rithik369/Clean-your-tv/issues"
+
+[project.scripts]
+cleantv = "cleantv.cli:main"
+
+[tool.setuptools]
+packages = ["cleantv", "cleantv.android"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cleantv.__version__" }
